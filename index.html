@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explorateur du cerveau</title>
+<meta name="description" content="Un cerveau en 3D à explorer, région par région : à quoi sert chaque partie, et ce qui se passe quand elle est touchée.">
+<link rel="canonical" href="https://neuroatlas.joe-mighali.ch/">
+<meta name="theme-color" content="#07080c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/promo10.jpg">
+<style>
+:root{--bg:#0f1115;--card:#181b21;--line:#2b2f38;--ink:#eceef2;--muted:#9aa1ad;--accent:#e5534b;--blue:#5b8def}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:#ff8b84}main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
+.lang{display:flex;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.08)}
+.lang button{border:0;background:none;color:#ccc;padding:5px 11px;font:600 13px system-ui,sans-serif;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:#fff;cursor:default}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+.btn{display:inline-block;border:0;border-radius:8px;padding:11px 18px;font:600 15px system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.p{background:var(--accent);color:#fff}.btn.s{background:#262a33;color:var(--ink)}
+.muted{color:var(--muted)}label{display:block;font-size:14px;color:#c9ccd3;margin:12px 0 5px}
+input[type=text],input[type=email],input[type=password]{width:100%;padding:10px 11px;border-radius:8px;border:1px solid #3a3f4a;background:#0f1115;color:#fff;font:inherit}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:14px;color:#c9ccd3;margin:10px 0}.chk input{margin-top:4px}
+.err{color:#ff8b84;min-height:20px;font-size:14px;margin-top:10px}.ok{color:#7fd69b}
+footer{margin-top:40px;color:var(--muted);font-size:13px;display:flex;gap:16px;flex-wrap:wrap}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+</style>
+<script>
+const LANG = (document.cookie.match(/(?:^|; )lang=(fr|en)/) || [])[1] || ((navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en');
+document.documentElement.lang = LANG;
+function tr() { document.querySelectorAll('[data-fr]').forEach(e => { const v = e.dataset[LANG]; if (v !== undefined) e.innerHTML = v; });
+  document.querySelectorAll('[data-ph-fr]').forEach(e => e.placeholder = LANG === 'en' ? e.dataset.phEn : e.dataset.phFr);
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LANG)); }
+function setLang(l) { document.cookie = 'lang=' + l + '; Path=/; Max-Age=31536000; SameSite=Lax'; location.reload(); }
+const T = (fr, en) => LANG === 'en' ? en : fr;
+const post = (url, body) => fetch(url, {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json', 'X-Requested-With':'cerveau'}, body:JSON.stringify(body)});
+</script>
+
+<style>
+:root{--bg:#07080c;--disp:"Newsreader",Georgia,serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);overflow-x:hidden;background:var(--bg)}
+main{max-width:1180px;padding:0 24px 56px}
+.btn{font-family:var(--body);transition:transform .15s,box-shadow .2s,background .2s}
+.btn.p{background:linear-gradient(135deg,#f0655c,#d8433b);box-shadow:0 8px 28px rgba(229,83,75,.35)}
+.btn.p:hover{transform:translateY(-1px);box-shadow:0 12px 34px rgba(229,83,75,.5)}
+.btn.s{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}.btn.s:hover{background:rgba(255,255,255,.12)}
+.btn.big{padding:14px 26px;font-size:16.5px;border-radius:10px}
+.lang button{font-family:var(--body)}
+
+/* barre du haut */
+.top{position:sticky;top:0;z-index:20;padding:14px 0}
+.top::before{content:"";position:absolute;inset:0 -50vw;z-index:-1;background:rgba(7,8,12,0);border-bottom:1px solid transparent;transition:background .25s,border-color .25s}
+.top.scrolled::before{background:rgba(7,8,12,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom-color:rgba(255,255,255,.07)}
+.brand{font-family:var(--disp);font-size:21px;font-weight:600;display:flex;align-items:center;gap:10px}
+.brand i{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb1a6,#e5534b 60%,#8f2a25);box-shadow:0 0 14px rgba(229,83,75,.8)}
+.nav{display:flex;gap:10px;align-items:center}
+
+/* première vue : texte centré, puis la vidéo du modèle en service */
+.hero{position:relative;text-align:center;padding:clamp(34px,6vw,76px) 0 0}
+.hero::before{content:"";position:absolute;inset:-70px -50vw -30%;z-index:-1;pointer-events:none;
+ background:radial-gradient(46% 40% at 50% 74%,rgba(229,83,75,.22),transparent 70%),radial-gradient(34% 34% at 78% 60%,rgba(110,92,220,.18),transparent 70%),radial-gradient(34% 36% at 20% 30%,rgba(91,141,239,.10),transparent 70%)}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:999px;background:rgba(229,83,75,.12);border:1px solid rgba(229,83,75,.4);color:#ffb3ad;font-size:13px;font-weight:600;letter-spacing:.04em}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:#ff7a70;box-shadow:0 0 8px #ff7a70}
+.hero h1{font-family:var(--disp);font-weight:600;font-size:clamp(40px,6vw,78px);line-height:1.02;letter-spacing:-.022em;margin:18px 0 20px}
+.hero h1 em,.band h2 em{font-style:italic;font-weight:500;background:linear-gradient(100deg,#ffb59f 5%,#ff7468 50%,#d98cf0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.hero p.lead{font-size:clamp(17px,1.5vw,19.5px);line-height:1.6;color:#c3c7d1;margin:0 auto 28px;max-width:37em}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.hero .ctas{justify-content:center}
+.ctas .muted{font-size:15px}.ctas .closed{order:2}
+.demo{position:relative;margin:clamp(34px,5vw,56px) auto 0;max-width:1100px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:#0c0d11;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4),0 0 120px rgba(229,83,75,.13)}
+.demo .bar{display:flex;align-items:center;gap:7px;height:34px;padding:0 13px;background:#16181e;border-bottom:1px solid rgba(255,255,255,.08)}
+.demo .bar i{width:10px;height:10px;border-radius:50%;background:#3a3f4a}
+.demo .bar span{margin:0 auto;padding-right:44px;color:#8b92a0;font-size:12.5px}
+.demo video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0c0d11;cursor:pointer}
+.demo .play{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,11,15,.7);color:#fff;font-size:13px;line-height:1;cursor:pointer;opacity:0;transition:opacity .2s}
+.demo:hover .play,.demo .play:focus-visible,.demo.paused .play{opacity:1}
+.demo .snd{right:auto;left:12px;width:auto;height:36px;padding:0 14px;border-radius:18px;opacity:1;font:600 13px system-ui,sans-serif}
+.demo.sndoff .snd{left:50%;top:58px;bottom:auto;transform:translateX(-50%);height:58px;padding:0 30px;border-radius:29px;font-size:18px;background:#e5534b;border-color:#e5534b;box-shadow:0 12px 40px rgba(0,0,0,.55);animation:sndp 1.8s ease-in-out infinite}
+@keyframes sndp{50%{box-shadow:0 12px 40px rgba(0,0,0,.55),0 0 0 14px rgba(229,83,75,.2)}}
+@media (prefers-reduced-motion:reduce){.demo.sndoff .snd{animation:none}}
+.democap{margin:16px auto 0;color:#8b92a0;font-size:14px;max-width:46em}
+
+/* chiffres */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid rgba(255,255,255,.08);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));margin:clamp(44px,6vw,70px) 0 0}
+.stats div{padding:24px 12px;text-align:center;border-left:1px solid rgba(255,255,255,.07)}.stats div:first-child{border-left:0}
+.stats b{display:block;font-family:var(--disp);font-size:clamp(32px,3.6vw,46px);font-weight:600;line-height:1;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+.stats span{display:block;margin-top:8px;color:#9aa1ad;font-size:14px}
+
+/* les trois parties */
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:center;margin-top:clamp(70px,10vw,130px)}
+.row.rev .pic{order:2}
+.pic{position:relative}
+.pic::before{content:"";position:absolute;inset:12% 10%;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);filter:blur(50px);opacity:.62}
+.pic img{position:relative;display:block;width:100%;height:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.5))}
+.pic img.soft{filter:none;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%)}
+.kick{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--tone)}
+.kick::before{content:"";width:26px;height:1px;background:currentColor;opacity:.7}
+.row h2,.sect h2,.band h2{font-family:var(--disp);font-weight:600;font-size:clamp(30px,3.6vw,46px);line-height:1.08;letter-spacing:-.018em;margin:14px 0 16px}
+.row p{color:#b9bdc6;font-size:17px;line-height:1.62;margin:0 0 18px}
+.row ul{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.row li{position:relative;padding-left:26px;color:#dfe2e8;font-size:15.5px;line-height:1.5}
+.row li::before{content:"";position:absolute;left:2px;top:.56em;width:9px;height:9px;border-radius:50%;background:var(--tone);box-shadow:0 0 12px var(--tone)}
+
+/* galerie */
+.sect{margin-top:clamp(80px,11vw,140px);text-align:center}
+.sect>p{color:#9aa1ad;margin:0 auto 34px;max-width:36em;font-size:16.5px}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:left}
+.gal figure{position:relative;margin:0;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:radial-gradient(120% 90% at 50% 34%,#1c1f2a,#0c0e14 70%);transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .35s}
+.gal figure:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.2);box-shadow:0 26px 50px rgba(0,0,0,.5)}
+.gal img{display:block;width:100%;height:auto;aspect-ratio:1/1;-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(closest-side,#000 80%,transparent 100%);object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.gal figure:hover img{transform:scale(1.06)}
+.gal figcaption{padding:12px 15px 14px;border-top:1px solid rgba(255,255,255,.07);font-size:14.5px;color:#dfe2e8;background:rgba(7,8,12,.5)}
+
+/* appel final */
+.band{position:relative;margin-top:clamp(80px,11vw,140px);padding:clamp(40px,6vw,70px) 24px;border-radius:26px;text-align:center;overflow:hidden;border:1px solid rgba(255,255,255,.09);
+ background:radial-gradient(70% 120% at 50% 118%,rgba(229,83,75,.34),transparent 62%),radial-gradient(50% 90% at 88% -10%,rgba(110,92,220,.22),transparent 60%),#0d0f15}
+.band h2{margin:0 auto 12px;max-width:16em}
+.band p{color:#b9bdc6;margin:0 auto 26px;max-width:34em;font-size:16.5px}
+.band .ctas{justify-content:center}
+.note{margin:34px auto 0;text-align:center;color:#9aa1ad;font-size:15px;max-width:44em}
+footer{margin-top:44px;padding-top:22px;border-top:1px solid rgba(255,255,255,.07);align-items:baseline}
+footer .cred{flex-basis:100%;font-size:12px;color:#6f7581;line-height:1.5}
+
+/* apparition au défilement (seulement si JavaScript tourne) */
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+.js .gal .rv:nth-child(3n+2){transition-delay:.08s}.js .gal .rv:nth-child(3n){transition-delay:.16s}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}.gal figure,.gal img,.btn{transition:none}}
+
+@media (max-width:900px){
+ .stats{grid-template-columns:repeat(2,1fr)}.stats div{border-left:0;border-top:1px solid rgba(255,255,255,.07)}.stats div:nth-child(-n+2){border-top:0}.stats div:nth-child(2n){border-left:1px solid rgba(255,255,255,.07)}.stats div:last-child{grid-column:1/-1;border-left:0}
+ .row{grid-template-columns:1fr;gap:18px}.row.rev .pic{order:0}
+ .gal{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:520px){main{padding:0 16px 44px}.top{padding:11px 0}.brand{font-size:18px}.nav .btn{padding:8px 12px;font-size:14px}.demo .bar{height:26px}.demo .bar i{width:8px;height:8px}.demo .bar span{display:none}.gal{gap:10px}.gal figcaption{font-size:13px;padding:9px 11px 11px}}
+</style>
+<script>document.documentElement.classList.add('js');</script></head>
+<body><main>
+<div class="top" id="top"><a class="brand" href="./"><i></i><span data-fr="Explorateur du cerveau" data-en="Brain Explorer">Explorateur du cerveau</span></a>
+<div class="nav"><a class="btn s" href="https://neuroatlas.joe-mighali.ch/login" data-fr="Se connecter" data-en="Log in">Se connecter</a>
+<span class="lang"><button data-l="fr" onclick="setLang('fr')">FR</button><button data-l="en" onclick="setLang('en')">EN</button></span></div></div>
+
+<section class="hero">
+<span class="badge" data-fr="Bêta" data-en="Beta">Bêta</span>
+<h1 data-fr="Tout le cerveau, <em>entre vos mains.</em>" data-en="The whole brain, <em>in your hands.</em>">Tout le cerveau, <em>entre vos mains.</em></h1>
+<p class="lead" data-fr="Faites tourner un vrai cerveau, cliquez sur une région : à quoi elle sert, à quoi elle est reliée, et ce qui se passe quand elle est touchée. Pour apprendre, réviser ou simplement comprendre."
+ data-en="Rotate a real brain, click on a region: what it does, what it connects to, and what happens when it is damaged. To learn, revise or simply understand.">Faites tourner un vrai cerveau, cliquez sur une région : à quoi elle sert, à quoi elle est reliée, et ce qui se passe quand elle est touchée. Pour apprendre, réviser ou simplement comprendre.</p>
+<div class="ctas"><a class="btn p big ouvrir" href="https://neuroatlas.joe-mighali.ch/" hidden data-fr="Ouvrir le modèle" data-en="Open the model">Ouvrir le modèle</a> <a class="btn p big libre" href="https://neuroatlas.joe-mighali.ch/essai" hidden data-fr="Essayer sans compte" data-en="Try without an account">Essayer sans compte</a>
+<a class="btn p big go" href="https://neuroatlas.joe-mighali.ch/inscription" data-fr="Créer un compte" data-en="Create an account">Créer un compte</a>
+<span class="muted closed" hidden data-fr="Inscriptions bientôt ouvertes." data-en="Sign-ups opening soon.">Inscriptions bientôt ouvertes.</span>
+<a class="btn s big" href="#explorer" data-fr="Voir ce qu'il contient" data-en="See what is inside">Voir ce qu'il contient</a></div>
+<div class="demo" id="demobox"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span data-fr="Explorateur du cerveau" data-en="Brain Explorer">Explorateur du cerveau</span></div>
+<video id="demo" muted loop playsinline preload="metadata" poster="img/promo10.jpg" width="1280" height="720" data-en-src="img/promo13s-en.mp4" data-al-fr="Vidéo de 40 secondes, avec le son si le navigateur l'autorise, sinon un bouton rouge l'active : présentation du modèle NeuroAtlas. Le cortex et ses régions, des faisceaux où le signal se propage, les artères, les veines, les noyaux profonds, un neurone et une synapse, les voies de la dopamine, des coupes, puis un clic sur une région du cortex, sa fiche et ses onglets, la liste des sources, et l'adresse du site." data-al-en="40-second video, with sound if the browser allows it, otherwise a red button turns it on: a presentation of the NeuroAtlas model. The cortex and its regions, tracts with the signal travelling along them, the arteries, the veins, the deep nuclei, a neuron and a synapse, the dopamine pathways, sections, then a click on a region of the cortex, its card and its tabs, the list of sources, and the address of the site."><source src="img/promo13s.mp4" type="video/mp4"></video>
+<button type="button" class="play snd" id="demosnd" data-al-fr="Activer ou couper le son de la vidéo" data-al-en="Turn the video sound on or off" data-fr="🔇 Son" data-en="🔇 Sound">🔇 Son</button>
+<button type="button" class="play" id="demoplay" data-al-fr="Mettre la vidéo en pause ou la relancer" data-al-en="Pause or resume the video">❚❚</button></div>
+<p class="muted libre" hidden style="margin:14px auto 0;font-size:13.5px" data-fr="Accès sans compte ouvert pour le moment. En entrant, vous acceptez les <a href=&quot;https://neuroatlas.joe-mighali.ch/conditions&quot;>conditions d'utilisation</a>." data-en="Access without an account is open for now. By entering, you accept the <a href=&quot;https://neuroatlas.joe-mighali.ch/conditions&quot;>terms of use</a>.">Accès sans compte ouvert pour le moment. En entrant, vous acceptez les <a href="https://neuroatlas.joe-mighali.ch/conditions">conditions d'utilisation</a>.</p>
+<p class="democap" data-fr="Le modèle en quarante secondes : régions, faisceaux et signaux, vaisseaux, noyaux, neurone, chimie, coupes, fiches et sources." data-en="The model in forty seconds: regions, tracts and signals, vessels, nuclei, neuron, chemistry, sections, cards and sources.">Le modèle en quarante secondes : régions, faisceaux et signaux, vaisseaux, noyaux, neurone, chimie, coupes, fiches et sources.</p>
+</section>
+
+<div class="stats rv" id="stats">
+<div><b data-n="23">23</b><span data-fr="régions du cortex" data-en="cortical regions">régions du cortex</span></div>
+<div><b data-n="41">41</b><span data-fr="faisceaux" data-en="tracts">faisceaux</span></div>
+<div><b data-n="246">246</b><span data-fr="termes au lexique" data-en="glossary terms">termes au lexique</span></div>
+<div><b data-n="79">79</b><span data-fr="questions de quiz" data-en="quiz questions">questions de quiz</span></div>
+<div><b data-n="35">35</b><span data-fr="cas cliniques" data-en="clinical cases">cas cliniques</span></div>
+</div>
+
+<section class="row rv" id="explorer" style="--tone:#c592f5;--glow:rgba(170,100,230,.5)">
+<div class="pic"><img class="soft" src="img/v1.webp" data-src-en="img/v1b-en.webp" width="1300" height="1000" loading="lazy" decoding="async" alt="" data-alt-fr="Le cortex visuel primaire vu de l'arrière, avec le nom de ses sous-régions (centre, périphérie, champ supérieur, champ inférieur)." data-alt-en="The primary visual cortex seen from behind, with the names of its subregions (center, periphery, upper field, lower field)."></div>
+<div><span class="kick" data-fr="01 · Explorer" data-en="01 · Explore">01 · Explorer</span>
+<h2 data-fr="Une région, et tout ce qui la relie" data-en="A region, and everything that connects it">Une région, et tout ce qui la relie</h2>
+<p data-fr="Un clic sur une région du cortex la fait ressortir sur le modèle, avec ses sous-régions ; ses faisceaux s'affichent ensuite, fibre par fibre. Ici, le cortex visuel primaire, vu de l'arrière : le centre du champ visuel au pôle occipital, la périphérie plus en avant, le champ supérieur et le champ inférieur." data-en="One click on a region of the cortex makes it stand out on the model, with its subregions; its tracts then appear, fibre by fibre. Here, the primary visual cortex, seen from behind: the center of the visual field at the occipital pole, the periphery further forward, the upper field and the lower field.">Un clic sur une région du cortex la fait ressortir sur le modèle, avec ses sous-régions ; ses faisceaux s'affichent ensuite, fibre par fibre. Ici, le cortex visuel primaire, vu de l'arrière : le centre du champ visuel au pôle occipital, la périphérie plus en avant, le champ supérieur et le champ inférieur.</p>
+<ul><li data-fr="23 régions du cortex, 180 aires par hémisphère" data-en="23 cortical regions, 180 areas per hemisphere">23 régions du cortex, 180 aires par hémisphère</li>
+<li data-fr="41 faisceaux de substance blanche" data-en="41 white matter tracts">41 faisceaux de substance blanche</li>
+<li data-fr="Des coupes frontales, sagittales et horizontales, comme en IRM" data-en="Coronal, sagittal and horizontal sections, as on MRI">Des coupes frontales, sagittales et horizontales, comme en IRM</li></ul></div>
+</section>
+
+<section class="row rev rv" style="--tone:#6ea2ff;--glow:rgba(91,141,239,.5)">
+<div class="pic"><img src="img/profond.webp" width="1300" height="1000" loading="lazy" decoding="async" alt="" data-alt-fr="Le cortex préfrontal dorsolatéral, ses fibres, et les structures profondes au centre du cerveau." data-alt-en="The dorsolateral prefrontal cortex, its fibres, and the deep structures at the centre of the brain."></div>
+<div><span class="kick" data-fr="02 · Comprendre" data-en="02 · Understand">02 · Comprendre</span>
+<h2 data-fr="Du cortex aux structures profondes" data-en="From the cortex to the deep structures">Du cortex aux structures profondes</h2>
+<p data-fr="Le cortex ne travaille pas seul. Ici, le cortex préfrontal dorsolatéral : ses fibres plongent vers les structures profondes, au centre du cerveau. Des parcours guidés, les réseaux, la mémoire, la conscience et les syndromes expliquent comment l'ensemble fonctionne." data-en="The cortex does not work alone. Here, the dorsolateral prefrontal cortex: its fibres dive towards the deep structures, at the centre of the brain. Guided tours, networks, memory, consciousness and syndromes explain how the whole works.">Le cortex ne travaille pas seul. Ici, le cortex préfrontal dorsolatéral : ses fibres plongent vers les structures profondes, au centre du cerveau. Des parcours guidés, les réseaux, la mémoire, la conscience et les syndromes expliquent comment l'ensemble fonctionne.</p>
+<ul><li data-fr="15 parcours guidés, pas à pas" data-en="15 guided tours, step by step">15 parcours guidés, pas à pas</li>
+<li data-fr="Les structures profondes et leurs noyaux, les circuits, les réseaux" data-en="The deep structures and their nuclei, the circuits, the networks">Les structures profondes et leurs noyaux, les circuits, les réseaux</li>
+<li data-fr="Un lexique de 246 termes, relié à toutes les fiches" data-en="A glossary of 246 terms, linked from every card">Un lexique de 246 termes, relié à toutes les fiches</li></ul></div>
+</section>
+
+<section class="row rv" style="--tone:#ffb04a;--glow:rgba(240,150,50,.45)">
+<div class="pic"><img src="img/langage.webp" width="1300" height="1000" loading="lazy" decoding="async" alt="" data-alt-fr="Le gyrus frontal inférieur, où se trouve l'aire de Broca, et ses faisceaux." data-alt-en="The inferior frontal gyrus, where Broca's area lies, and its tracts."></div>
+<div><span class="kick" data-fr="03 · S'entraîner" data-en="03 · Practise">03 · S'entraîner</span>
+<h2 data-fr="Se tester sur le modèle" data-en="Test yourself on the model">Se tester sur le modèle</h2>
+<p data-fr="Un quiz par thèmes, des cas cliniques à résoudre sur le modèle, et des lésions à simuler. Ici, le gyrus frontal inférieur, où se trouve l'aire de Broca, et ses faisceaux : une région à retrouver quand le langage est touché." data-en="A quiz by topic, clinical cases to solve on the model, and lesions to simulate. Here, the inferior frontal gyrus, where Broca's area lies, and its tracts: a region to find when language is affected.">Un quiz par thèmes, des cas cliniques à résoudre sur le modèle, et des lésions à simuler. Ici, le gyrus frontal inférieur, où se trouve l'aire de Broca, et ses faisceaux : une région à retrouver quand le langage est touché.</p>
+<ul><li data-fr="79 questions de quiz : la bonne réponse se montre sur le modèle" data-en="79 quiz questions: the right answer is shown on the model">79 questions de quiz : la bonne réponse se montre sur le modèle</li>
+<li data-fr="35 cas cliniques : trouver où est la lésion" data-en="35 clinical cases: find where the lesion is">35 cas cliniques : trouver où est la lésion</li>
+<li data-fr="Des lésions à simuler, territoire par territoire" data-en="Lesions to simulate, territory by territory">Des lésions à simuler, territoire par territoire</li></ul></div>
+</section>
+
+<section class="sect">
+<h2 class="rv" data-fr="Quelques vues du modèle" data-en="A few views of the model">Quelques vues du modèle</h2>
+<p class="rv" data-fr="Toutes ces images sortent du modèle tel qu'il s'affiche dans le navigateur." data-en="All these images come from the model as it is displayed in the browser.">Toutes ces images sortent du modèle tel qu'il s'affiche dans le navigateur.</p>
+<div class="gal">
+<figure class="rv"><img src="img/calleux.webp" width="800" height="800" loading="lazy" decoding="async" alt=""><figcaption data-fr="Le corps calleux" data-en="The corpus callosum">Le corps calleux</figcaption></figure>
+<figure class="rv"><img src="img/auditif.webp" width="800" height="800" loading="lazy" decoding="async" alt=""><figcaption data-fr="Le cortex auditif associatif et ses faisceaux" data-en="The auditory association cortex and its tracts">Le cortex auditif associatif et ses faisceaux</figcaption></figure>
+<figure class="rv"><img src="img/parietal.webp" width="800" height="800" loading="lazy" decoding="async" alt=""><figcaption data-fr="Le lobule pariétal inférieur et ses faisceaux" data-en="The inferior parietal lobule and its tracts">Le lobule pariétal inférieur et ses faisceaux</figcaption></figure>
+<figure class="rv"><img src="img/douleur.webp" width="800" height="800" loading="lazy" decoding="async" alt=""><figcaption data-fr="Les circuits de la douleur" data-en="The pain circuits">Les circuits de la douleur</figcaption></figure>
+<figure class="rv"><img src="img/noyaux.webp" width="800" height="800" loading="lazy" decoding="async" alt=""><figcaption data-fr="Les noyaux du thalamus" data-en="The nuclei of the thalamus">Les noyaux du thalamus</figcaption></figure>
+<figure class="rv"><img src="img/lobules.webp" width="800" height="800" loading="lazy" decoding="async" alt=""><figcaption data-fr="Les lobules du cervelet" data-en="The lobules of the cerebellum">Les lobules du cervelet</figcaption></figure>
+</div>
+</section>
+
+<section class="band rv">
+<h2 data-fr="Un cerveau se comprend mieux <em>en le faisant tourner.</em>" data-en="A brain is easier to understand <em>when you can turn it.</em>">Un cerveau se comprend mieux <em>en le faisant tourner.</em></h2>
+<p data-fr="Le modèle s'ouvre dans le navigateur, sans rien installer. Il est fait pour l'ordinateur." data-en="The model opens in the browser, with nothing to install. It is made for a computer.">Le modèle s'ouvre dans le navigateur, sans rien installer. Il est fait pour l'ordinateur.</p>
+<div class="ctas"><a class="btn p big ouvrir" href="https://neuroatlas.joe-mighali.ch/" hidden data-fr="Ouvrir le modèle" data-en="Open the model">Ouvrir le modèle</a> <a class="btn p big libre" href="https://neuroatlas.joe-mighali.ch/essai" hidden data-fr="Essayer sans compte" data-en="Try without an account">Essayer sans compte</a>
+<a class="btn p big go" href="https://neuroatlas.joe-mighali.ch/inscription" data-fr="Créer un compte" data-en="Create an account">Créer un compte</a>
+<span class="muted closed" hidden data-fr="Inscriptions bientôt ouvertes." data-en="Sign-ups opening soon.">Inscriptions bientôt ouvertes.</span>
+<a class="btn s big" href="https://neuroatlas.joe-mighali.ch/login" data-fr="Se connecter" data-en="Log in">Se connecter</a></div>
+</section>
+
+<p class="note" data-fr="Un projet indépendant, encore en construction : chaque message laissé dans l'onglet « Retours » aide à l'améliorer." data-en="An independent project, still being built: every message left in the “Feedback” tab helps improve it.">Un projet indépendant, encore en construction : chaque message laissé dans l'onglet « Retours » aide à l'améliorer.</p>
+<footer><a href="https://neuroatlas.joe-mighali.ch/conditions" data-fr="Conditions d'utilisation" data-en="Terms of use">Conditions d'utilisation</a><a href="https://neuroatlas.joe-mighali.ch/confidentialite" data-fr="Confidentialité" data-en="Privacy">Confidentialité</a><span>Contact : joetristan@protonmail.com</span> <span data-fr="© 2026 Joé Mighali. Tous droits réservés. Le modèle s'ouvre sur neuroatlas.joe-mighali.ch ; ni son code ni ses données ne sont publiés ici." data-en="© 2026 Joé Mighali. All rights reserved. The model opens on neuroatlas.joe-mighali.ch; neither its code nor its data is published here.">© 2026 Joé Mighali. Tous droits réservés. Le modèle s'ouvre sur neuroatlas.joe-mighali.ch ; ni son code ni ses données ne sont publiés ici.</span>
+<span class="cred" data-fr="Le modèle réunit des atlas publics : gabarit MNI ICBM152 2009a (Copyright (C) 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University), parcellisation HCP-MMP 1.0, atlas de tractographie HCP-1065, FreeSurfer, SUIT, THOMAS, atlas Allen, et d'autres. La liste complète, avec les références et les licences, est dans l'onglet « Sources » du modèle." data-en="The model brings together public atlases: MNI ICBM152 2009a template (Copyright (C) 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University), HCP-MMP 1.0 parcellation, HCP-1065 tractography atlas, FreeSurfer, SUIT, THOMAS, Allen atlas, and others. The full list, with references and licences, is in the “Sources” tab of the model.">Le modèle réunit des atlas publics : gabarit MNI ICBM152 2009a (Copyright (C) 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University), parcellisation HCP-MMP 1.0, atlas de tractographie HCP-1065, FreeSurfer, SUIT, THOMAS, atlas Allen, et d'autres. La liste complète, avec les références et les licences, est dans l'onglet « Sources » du modèle.</span></footer>
+</main>
+<script>
+tr();
+document.querySelectorAll('[data-alt-fr]').forEach(e => e.alt = T(e.dataset.altFr, e.dataset.altEn));
+if (LANG === 'en') document.querySelectorAll('[data-src-en]').forEach(e => e.src = e.dataset.srcEn);
+const src = new URLSearchParams(location.search).get('src') || (document.referrer && !document.referrer.includes(location.host) ? new URL(document.referrer).host : '');
+if (src) try { sessionStorage.setItem('src', src.slice(0, 40)); } catch (e) {}
+document.querySelectorAll('.go,.libre,.closed').forEach(e => e.hidden = true);
+document.querySelectorAll('.ouvrir').forEach(e => e.hidden = false);
+
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const top_ = document.getElementById('top');
+addEventListener('scroll', () => top_.classList.toggle('scrolled', scrollY > 8), {passive:true});
+
+// ---- apparition au défilement, chiffres qui montent
+const count = b => { const n = +b.dataset.n, t0 = performance.now();
+  const f = t => { const k = Math.min(1, (t - t0) / 1100); b.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add('in'); io.unobserve(e.target);
+    if (e.target.id === 'stats' && !calm) e.target.querySelectorAll('b').forEach(count); }), {rootMargin:'0px 0px -8% 0px', threshold:0.12});
+  document.querySelectorAll('.rv').forEach(e => io.observe(e));
+} else document.querySelectorAll('.rv').forEach(e => e.classList.add('in'));
+
+// ---- vidéo du modèle en service : lancée quand elle est à l'écran, arrêtée sinon ; un clic la met en pause
+(() => {
+  const v = document.getElementById('demo'), box = document.getElementById('demobox'), bt = document.getElementById('demoplay');
+  if (LANG === 'en') { v.querySelector('source').src = v.dataset.enSrc; v.load(); }
+  v.setAttribute('aria-label', T(v.dataset.alFr, v.dataset.alEn)); bt.setAttribute('aria-label', T(bt.dataset.alFr, bt.dataset.alEn));
+  let wanted = !calm;                       // mouvement réduit demandé : la vidéo attend un clic
+  const sync = () => { box.classList.toggle('paused', v.paused); bt.textContent = v.paused ? '▶' : '❚❚'; };
+  const toggle = () => { wanted = v.paused; if (v.paused) v.play().catch(() => {}); else v.pause(); };
+  const sb = document.getElementById('demosnd'), lab = T('Son', 'Sound'); sb.setAttribute('aria-label', T(sb.dataset.alFr, sb.dataset.alEn));
+  let sndWanted = true;                     // le son est voulu par défaut ; un clic sur « Son » pour le couper le retient
+  const snd = () => { const off = v.muted, big = off && sndWanted; sb.textContent = off ? '🔇 ' + (big ? T('Activer le son', 'Turn sound on') : lab) : '🔊 ' + lab; sb.setAttribute('aria-pressed', !off); box.classList.toggle('sndoff', big); };
+  // lecture avec le son ; si le navigateur le refuse (aucun geste encore sur la page), lecture muette et grand bouton au centre
+  const start = () => { if (!sndWanted) { v.play().catch(() => {}); return; } v.muted = false; v.play().then(snd).catch(() => { v.muted = true; snd(); v.play().catch(() => {}); }); };
+  const sndOn = () => { sndWanted = true; wanted = true; v.muted = false; v.currentTime = 0; v.play().catch(() => {}); snd(); };
+  sb.addEventListener('click', () => { if (v.muted) sndOn(); else { v.muted = true; sndWanted = false; snd(); } }); snd();
+  v.addEventListener('click', () => v.muted && sndWanted ? sndOn() : toggle()); bt.addEventListener('click', toggle); v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (wanted) start(); } else v.pause(); }), {threshold:0.25}).observe(v);
+  else if (wanted) start();
+})();
+</script>
+</body></html>
