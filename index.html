@@ -2,7 +2,13 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Explorateur du cerveau</title>
 <meta name="description" content="Un cerveau en 3D à explorer, région par région : à quoi sert chaque partie, et ce qui se passe quand elle est touchée.">
-<link rel="canonical" href="https://neuroatlas.joe-mighali.ch/">
+<link rel="alternate" hreflang="fr" href="https://joemighali.github.io/neuroatlas/?lang=fr">
+<link rel="alternate" hreflang="en" href="https://joemighali.github.io/neuroatlas/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://joemighali.github.io/neuroatlas/">
+<meta property="og:title" content="Explorateur du cerveau · NeuroAtlas / Brain Explorer">
+<meta property="og:description" content="Un cerveau en 3D à explorer, région par région. A 3D brain to explore, region by region.">
+<meta property="og:image" content="https://joemighali.github.io/neuroatlas/img/promo10.jpg">
+<meta property="og:url" content="https://joemighali.github.io/neuroatlas/">
 <meta name="theme-color" content="#07080c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet">
@@ -27,12 +33,13 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;display:flex;gap:16px;f
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 </style>
 <script>
-const LANG = (document.cookie.match(/(?:^|; )lang=(fr|en)/) || [])[1] || ((navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en');
+const LANG = (location.search.match(/[?&]lang=(fr|en)\b/) || [])[1] || (document.cookie.match(/(?:^|; )lang=(fr|en)/) || [])[1] || ((navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en');
 document.documentElement.lang = LANG;
+if (LANG === 'en') { document.title = 'Brain Explorer · NeuroAtlas'; document.querySelector('meta[name=description]').content = 'A 3D brain to explore, region by region: what each part does, what it is connected to, and what happens when it is damaged.'; }
 function tr() { document.querySelectorAll('[data-fr]').forEach(e => { const v = e.dataset[LANG]; if (v !== undefined) e.innerHTML = v; });
   document.querySelectorAll('[data-ph-fr]').forEach(e => e.placeholder = LANG === 'en' ? e.dataset.phEn : e.dataset.phFr);
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LANG)); }
-function setLang(l) { document.cookie = 'lang=' + l + '; Path=/; Max-Age=31536000; SameSite=Lax'; location.reload(); }
+function setLang(l) { document.cookie = 'lang=' + l + '; Path=/; Max-Age=31536000; SameSite=Lax'; location.href = location.pathname + '?lang=' + l + location.hash; }
 const T = (fr, en) => LANG === 'en' ? en : fr;
 const post = (url, body) => fetch(url, {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json', 'X-Requested-With':'cerveau'}, body:JSON.stringify(body)});
 </script>
