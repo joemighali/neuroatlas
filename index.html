@@ -146,7 +146,7 @@ footer .cred{flex-basis:100%;max-width:70em;font-size:12.5px;line-height:1.6}
 .demo video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--surface);cursor:pointer}
 .demo .play{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);background:rgba(8,9,10,.72);color:#fff;font-size:13px;line-height:1;cursor:pointer;opacity:0;transition:opacity .2s}
 .demo:hover .play,.demo .play:focus-visible,.demo.paused .play{opacity:1}
-.demo .snd{right:auto;left:12px;width:auto;height:36px;padding:0 14px;border-radius:18px;opacity:1;font:510 13px var(--sans)}
+.demo .snd{right:auto;left:12px;width:auto;height:36px;padding:0 14px;border-radius:18px;opacity:1;font:510 13px var(--sans);white-space:nowrap}
 .demo.sndoff .snd{left:50%;top:62px;bottom:auto;transform:translateX(-50%);height:52px;padding:0 26px;border-radius:26px;font-size:16px;background:#e9eaec;border-color:#e9eaec;color:#08090a;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:sndp 1.8s ease-in-out infinite}
 @keyframes sndp{50%{box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 0 12px rgba(255,255,255,.12)}}
 @media (prefers-reduced-motion:reduce){.demo.sndoff .snd{animation:none}}
